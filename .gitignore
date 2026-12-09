@@ -21,17 +21,12 @@ runs/*
 runs/pianogen/*
 !runs/pianogen/best.pt
 
-outputs/*
-!outputs/common_progressions/
-!outputs/glassbox_demo.mid
-!outputs/glassbox_demo.wav
-!outputs/glassbox_demo_trace.npz
-!outputs/glassbox_demo.json
+outputs/
 
-reports/*
-!reports/trained_model_evaluation.json
-!reports/local_verification.json
+reports/
 
-tools/*
-!tools/audio_sources.json
+tools/
 .streamlit/secrets.toml
+
+# Local class reference.
+gpt-in-class.ipynb

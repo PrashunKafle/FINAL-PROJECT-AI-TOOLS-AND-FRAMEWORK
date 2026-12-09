@@ -1,8 +1,0 @@
-{
-  "fluidsynth": "https://github.com/FluidSynth/fluidsynth/releases/download/v2.6.3/fluidsynth-v2.6.3-win10-x64-cpp11.zip",
-  "fluidsynth_sha256": "5522023a247de0e7d27c7678733d5abe7a591ef3b5fa400a520b8b50e0ae3791",
-  "soundfont_package": "https://deb.debian.org/debian/pool/main/t/timgm6mb-soundfont/timgm6mb-soundfont_1.3-5_all.deb",
-  "soundfont_package_sha256": "034abdfb296d9353433513dad5dbdcab46425ee6008fc02fe7039b46e75edc54",
-  "soundfont_sha256": "c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854",
-  "license": "See soundfonts/TimGM6mb.COPYRIGHT and licenses included with FluidSynth."
-}
