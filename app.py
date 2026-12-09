@@ -262,7 +262,7 @@ def activation_chart(trace, step):
 st.markdown('<div class="hero"><div class="hero-logo">♬</div><div class="hero-title">PianoGen<span>The glass-box composer</span></div></div>', unsafe_allow_html=True)
 st.markdown('<p class="subtle">Write a starting phrase, choose your harmony, and watch a trained transformer compose.</p>', unsafe_allow_html=True)
 
-default_checkpoint = "runs/pianogen/best.pt" if Path("runs/pianogen/best.pt").is_file() else "runs/smoke/best.pt"
+default_checkpoint = "runs/pianogen/best.pt"
 with st.expander("Model settings", expanded=False):
     checkpoint_path = st.text_input("Local checkpoint", os.environ.get("PIANOGEN_CHECKPOINT", default_checkpoint), key="checkpoint")
 if not Path(checkpoint_path).is_file():

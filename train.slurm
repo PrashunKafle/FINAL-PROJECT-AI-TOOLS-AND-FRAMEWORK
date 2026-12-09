@@ -12,8 +12,9 @@ cd "$SLURM_SUBMIT_DIR"
 # Load your cluster's Python/CUDA modules before submitting.
 source .venv/bin/activate
 
-if [ -f runs/pianogen/last.pt ]; then
-    srun python -u main.py train --device cuda --resume runs/pianogen/last.pt
+RUN_DIR="runs/training"
+if [ -f "$RUN_DIR/last.pt" ]; then
+    srun python -u main.py train --device cuda --run-dir "$RUN_DIR" --resume "$RUN_DIR/last.pt"
 else
-    srun python -u main.py train --device cuda
+    srun python -u main.py train --device cuda --run-dir "$RUN_DIR"
 fi

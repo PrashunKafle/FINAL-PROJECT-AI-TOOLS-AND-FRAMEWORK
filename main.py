@@ -30,7 +30,7 @@ if __name__ == "__main__":
     if args.command == "preprocess":
         preprocess(args.dataset, args.data, args.limit)
     elif args.command == "train":
-        train(args.data, args.run_dir or ("runs/smoke" if args.smoke else "runs/pianogen"),
+        train(args.data, args.run_dir or ("runs/smoke" if args.smoke else "runs/training"),
               args.epochs if args.epochs is not None else (2 if args.smoke else EPOCHS),
               "cpu" if args.smoke and args.device == "auto" else args.device, args.smoke, args.resume)
     elif args.command == "generate":
