@@ -1,0 +1,23 @@
+{
+  "chords": "Dm7 G7 Cmaj7 Cmaj7",
+  "tempo_bpm": 96,
+  "seed": 42,
+  "temperature": 0.9,
+  "bars": 8,
+  "seed_frames": 16,
+  "checkpoint": "runs/pianogen/best.pt",
+  "checkpoint_epoch": 23,
+  "training_updates": 8579,
+  "seconds_to_generate": 1.85,
+  "audio_backend": "FluidSynth piano",
+  "metrics": {
+    "chord_tone_fraction": 0.8723404255319149,
+    "melody_notes": 24,
+    "accompaniment_notes": 63,
+    "unique_pitches": 22,
+    "pitch_entropy_bits": 4.159215875947557,
+    "silent_frame_fraction": 0.0234375,
+    "polyphonic_frame_fraction": 0.9375
+  },
+  "readout_max_probability_error": 7.748603820800781e-07
+}

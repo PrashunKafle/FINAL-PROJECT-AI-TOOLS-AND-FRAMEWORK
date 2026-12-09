@@ -1,4 +1,7 @@
 torch>=2.4
 numpy>=1.26
 pretty_midi>=0.2.11.post0
-streamlit>=1.40
+streamlit==1.52.2
+ipykernel>=6
+pandas>=2,<3
+altair>=5,<6

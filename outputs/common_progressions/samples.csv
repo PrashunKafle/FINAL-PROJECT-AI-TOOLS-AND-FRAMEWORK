@@ -1,0 +1,11 @@
+title,chords,tempo_bpm,bars,seed,duration_seconds,midi,audio,audio_backend,melody_notes,accompaniment_notes,chord_tone_fraction,state_sha256
+Pop in C,C G Am F,108,8,101,17.78,01_pop_c.mid,01_pop_c.wav,FluidSynth piano,22,66,0.9521,f027b84724f7c866cc5c71ddaaa94c1ecd9f27cf6b896db5da682ecf8bb6ca26
+Pop in G,G D Em C,112,8,102,17.14,02_pop_g.mid,02_pop_g.wav,FluidSynth piano,42,104,0.9598,94c09d710f1e3f2b7fdbef81ca969d855b22590d3d9fe978caf71a85a2851781
+Classic pop,C Am F G,90,8,103,21.33,03_classic_pop.mid,03_classic_pop.wav,FluidSynth piano,19,75,0.9812,2221506b170cf77224040664edfbf3f90b5e22280694840e22ebc3b3f2d524da
+Minor pop,Am F C G,88,8,104,21.82,04_minor_pop.mid,04_minor_pop.wav,FluidSynth piano,27,73,0.9582,98e3664d27d67fa95e1b43d01a31853e30bd1fce195315551fb671fb76306df3
+Three-chord progression,G C D G,116,8,105,16.55,05_three_chord.mid,05_three_chord.wav,FluidSynth piano,22,51,0.8942,2d8c14a8ecbc9b5a8d3882c39a81027da14c1d30fdfce290d0419a547b2eddba
+Ballad progression,C Em F G,82,8,106,23.41,06_ballad.mid,06_ballad.wav,FluidSynth piano,47,86,0.9238,8487bfeb5b8ae35b479842589ae5e80cfc2a13d8e0444707d31524bece5cb382
+Jazz cadence,Dm7 G7 Cmaj7 Cmaj7,96,8,107,20.0,07_jazz_cadence.mid,07_jazz_cadence.wav,FluidSynth piano,7,59,0.9502,6ab2078385ab16cb60258255ed2a12841f731158ac5772d7933f042c2d15b291
+Minor cadence,Am Dm E Am,94,8,108,20.43,08_minor_cadence.mid,08_minor_cadence.wav,FluidSynth piano,31,93,0.9605,8d9ebf8b0ab0149bfbc8b8bb6a4ec7e4c3fa66375d6fe4a5533740f51a7b70c5
+Descending minor,Am G F E,104,8,109,18.46,09_descending_minor.mid,09_descending_minor.wav,FluidSynth piano,34,131,0.9562,0232e73dff60c3b5af24679f39d8a6b4d7aa07aaeb92df7727989da2f3458a91
+Descending bass,C G/B Am F,86,8,110,22.33,10_descending_bass.mid,10_descending_bass.wav,FluidSynth piano,15,35,0.9524,176759db3c98f19d226b339cd0a5e3fc1cae7ec7db85b6d01aefb184b4c43ae9
