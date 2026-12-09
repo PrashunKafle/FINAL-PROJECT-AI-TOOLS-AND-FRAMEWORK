@@ -18,7 +18,7 @@
     "MELODY+BRIDGE",
     "PIANO"
   ],
-  "dataset_root_at_creation": "C:\\Users\\DSU Student\\OneDrive - Dakota State University\\Desktop\\Fall 2026\\AI Tools and Frameworks\\Final Project\\POP909-Dataset-master\\POP909",
+  "dataset_root_at_creation": "POP909-Dataset-master/POP909",
   "song_splits": {
     "train": [
       "001",

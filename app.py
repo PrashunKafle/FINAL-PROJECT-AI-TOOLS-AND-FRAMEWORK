@@ -128,7 +128,7 @@ def piano_events(states, prefix_frames=0):
                         boundaries.append(prefix_frames)
                     boundaries.append(step)
                     for left, right in zip(boundaries, boundaries[1:]):
-                        source = "Your seed" if role == 0 and left < prefix_frames else ("Melody" if role == 0 else "Accompaniment")
+                        source = "Melody seed" if role == 0 and left < prefix_frames else ("Melody" if role == 0 else "Accompaniment")
                         events.append(dict(start=left, end=right, low=pitch + engine.LOWEST_NOTE - .42,
                                            high=pitch + engine.LOWEST_NOTE + .42, pitch=pitch + engine.LOWEST_NOTE,
                                            note=note_name(pitch + engine.LOWEST_NOTE), source=source,
@@ -154,7 +154,7 @@ def piano_roll(states, prefix_frames=0, cursor=None, height=260):
         color=alt.condition("datum.black", alt.value("#111e2b"), alt.value("#0d1723")))
     melody = alt.Chart(notes).mark_rect(cornerRadius=1.5).encode(
         x=x, x2="end:Q", y=y, y2="high:Q",
-        color=alt.Color("source:N", scale=alt.Scale(domain=["Melody", "Accompaniment", "Your seed"],
+        color=alt.Color("source:N", scale=alt.Scale(domain=["Melody", "Accompaniment", "Melody seed"],
                         range=[GOLD, TEAL, VIOLET]), legend=alt.Legend(title=None, orient="top")),
         tooltip=[alt.Tooltip("note:N", title="Note"), alt.Tooltip("source:N", title="Source"),
                  alt.Tooltip("bar:Q", title="Bar"), alt.Tooltip("beats:Q", title="Length in beats")])
@@ -165,7 +165,7 @@ def piano_roll(states, prefix_frames=0, cursor=None, height=260):
         chart += alt.Chart(pd.DataFrame({"position": [cursor + .5]})).mark_rule(
             color="#f6f3e9", strokeWidth=1.5).encode(x="position:Q")
     return chart_style(chart.properties(height=height, description=
-        f"Eight-bar piano roll with {len(notes)} note segments. Gold is melody, teal accompaniment and violet your seed."))
+        f"Eight-bar piano roll with {len(notes)} note segments. Gold is melody, teal accompaniment and violet the melody seed."))
 
 
 def machine_html(model, trace=None, step=0, label="Ready", note_count=None):
@@ -178,7 +178,7 @@ def machine_html(model, trace=None, step=0, label="Ready", note_count=None):
     if trace is not None:
         note_count = int((trace["states"][step] != 0).sum())
     output = f"{note_count} sounding keys" if note_count is not None else "OFF · ONSET · HOLD"
-    return (f'<div class="rack"><div class="rack-title"><span>INSIDE YOUR TRANSFORMER</span><span>{html.escape(label)}</span></div>'
+    return (f'<div class="rack"><div class="rack-title"><span>TRANSFORMER PROCESSING</span><span>{html.escape(label)}</span></div>'
             '<div class="signal"><div class="signal-box"><strong>Encode</strong>'
             f'<small>Previous notes + current chord<br>{width} learned features + position</small></div>'
             '<div class="signal-wire"></div><div class="signal-box"><strong>Attend & transform</strong>'
@@ -203,13 +203,13 @@ def make_seed(table, tempo):
         if beat < 1 or length <= 0 or beat - 1 + length > 4.001:
             raise ValueError("Each seed note must fit in the first four-beat bar.")
         if not np.isclose((beat - 1) * 4, round((beat - 1) * 4)) or not np.isclose(length * 4, round(length * 4)):
-            raise ValueError("Use quarter-beat steps for seed timing.")
+            raise ValueError("Seed timing uses quarter-beat increments.")
         start, end = (beat - 1) * 60 / tempo, (beat - 1 + length) * 60 / tempo
         notes.append(engine.pretty_midi.Note(92, engine.pretty_midi.note_name_to_number(row["Note"]), start, end))
     grid = np.arange(17) * 60 / tempo / 4
     seed = engine.quantize_notes([notes, []], grid)[:, 0]
     if np.max((seed != 0).sum(-1)) > 2:
-        raise ValueError("Use at most two simultaneous notes in your seed melody.")
+        raise ValueError("A seed melody supports at most two simultaneous notes.")
     return seed
 
 
@@ -260,13 +260,13 @@ def activation_chart(trace, step):
 
 
 st.markdown('<div class="hero"><div class="hero-logo">♬</div><div class="hero-title">PianoGen<span>The glass-box composer</span></div></div>', unsafe_allow_html=True)
-st.markdown('<p class="subtle">Write a starting phrase, choose your harmony, and watch a trained transformer compose.</p>', unsafe_allow_html=True)
+st.markdown('<p class="subtle">Chord-conditioned piano generation with an optional melody seed and model inspection.</p>', unsafe_allow_html=True)
 
 default_checkpoint = "runs/pianogen/best.pt"
 with st.expander("Model settings", expanded=False):
     checkpoint_path = st.text_input("Local checkpoint", os.environ.get("PIANOGEN_CHECKPOINT", default_checkpoint), key="checkpoint")
 if not Path(checkpoint_path).is_file():
-    st.info("Choose your local trained checkpoint to start.")
+    st.info("A local trained checkpoint is required.")
     st.stop()
 try:
     model, model_info = get_model(checkpoint_path, Path(checkpoint_path).stat().st_mtime_ns)
@@ -282,7 +282,7 @@ st.markdown(f'<span class="pill accent">LOCAL CPU</span><span class="pill">{para
             f'<span class="pill">{len(model.layers)} decoder blocks · {model.settings["n_heads"]} attention heads</span>'
             f'<span class="pill">Checkpoint epoch {model_info.get("epoch", "—")}</span>', unsafe_allow_html=True)
 if model_info["purpose"] == "smoke_test":
-    st.warning("This is a CPU test checkpoint. Select runs/pianogen/best.pt for the trained model.")
+    st.warning("CPU test checkpoint loaded. The included trained model is runs/pianogen/best.pt.")
 st.write("")
 
 st.session_state.setdefault("progression", "C G Am F")
@@ -292,14 +292,14 @@ seed_states, seed_error = None, None
 
 with left:
     with st.container(border=True):
-        st.markdown('<p class="eyebrow">01 · COMPOSE</p>', unsafe_allow_html=True)
-        st.subheader("Make it your own")
-        st.selectbox("Start with a progression", list(PRESETS), key="preset", on_change=apply_preset)
+        st.markdown('<p class="eyebrow">01 · COMPOSITION SETTINGS</p>', unsafe_allow_html=True)
+        st.subheader("Composition parameters")
+        st.selectbox("Chord preset", list(PRESETS), key="preset", on_change=apply_preset)
         progression = st.text_input("Chord progression", key="progression", help="One chord per bar. The progression repeats across eight bars.")
         tempo = st.slider("Tempo · BPM", 40, 200, key="tempo")
-        with st.expander("Write a starting melody", expanded=False):
-            use_seed = st.toggle("Use my first bar", key="use_seed")
-            st.caption("Choose notes and their timing. The model adds accompaniment and continues for seven more bars.")
+        with st.expander("Melody seed", expanded=False):
+            use_seed = st.toggle("Enable melody seed", key="use_seed")
+            st.caption("Seed notes specify pitch, starting beat and duration. The model generates accompaniment and the remaining seven bars.")
             pitch_options = [note_name(p) for p in range(48, 85)]
             seed_table = st.data_editor(
                 pd.DataFrame({"Note": ["C5", "E5", "G5", "E5"], "Beat": [1.0, 2.0, 3.0, 4.0], "Length": [.5, .5, 1.0, .5]}),
@@ -314,22 +314,22 @@ with left:
                 except ValueError as error:
                     seed_error = str(error)
                     st.error(seed_error)
-            if st.button("Preview my bar", disabled=not use_seed or seed_error is not None, width="stretch"):
+            if st.button("Preview seed melody", disabled=not use_seed or seed_error is not None, width="stretch"):
                 preview = np.stack([seed_states, np.zeros_like(seed_states)], axis=1)
                 _, preview_audio, _ = render_bytes(preview, tempo)
                 st.audio(preview_audio, format="audio/wav")
         a, b = st.columns(2)
         temperature = a.slider("Variation", .5, 1.4, .9, .05, help="Higher values broaden the sampling distribution.")
-        take_seed = b.number_input("Take seed", 0, 2**31 - 1, 42, help="Reuse this seed to reproduce a take.")
+        take_seed = b.number_input("Take seed", 0, 2**31 - 1, 42, help="Identical generation settings and seed reproduce the same note sequence.")
         compose = st.button("Compose 8 bars", type="primary", width="stretch", disabled=seed_error is not None)
         st.caption("128 note frames · melody + accompaniment")
-    with st.expander("What can I see inside?"):
+    with st.expander("Model overview"):
         st.write("The current chord and previous note frame become learned vectors. Four causal transformer blocks mix that history. An output head predicts OFF, ONSET and HOLD for each piano key.")
         st.caption("Recorded probabilities come from generation. Attention and activations are exposed in an additional causal pass through the same trained layers.")
 
 with right:
     with st.container(border=True):
-        st.markdown('<p class="eyebrow">02 · THE COMPOSITION</p>', unsafe_allow_html=True)
+        st.markdown('<p class="eyebrow">02 · COMPOSITION</p>', unsafe_allow_html=True)
         st.subheader("From harmony to piano")
         chord_slot = st.empty()
         machine_slot = st.empty()
@@ -377,12 +377,12 @@ if not take:
     machine_slot.markdown(machine_html(model), unsafe_allow_html=True)
     roll_slot.altair_chart(piano_roll(np.zeros((0, 2, 88), dtype=np.uint8), height=280), width="stretch", theme=None)
     with playback_slot:
-        st.markdown('<div class="empty">Your composition will appear here.<br><small>Choose chords or write a starting melody, then compose.</small></div>', unsafe_allow_html=True)
+        st.markdown('<div class="empty">No composition generated.<br><small>Generation uses the chord progression and optional first-bar melody.</small></div>', unsafe_allow_html=True)
 else:
     trace, metadata = take["trace"], take["metadata"]
     with right:
-        frame = st.slider("Look inside a note step", 1, 128, key="frame",
-                          help="Scrub the recorded generation. This does not regenerate or seek the audio player.") - 1
+        frame = st.slider("Inspection frame", 1, 128, key="frame",
+                          help="Selected frame of the recorded generation. Audio playback has a separate timeline.") - 1
     chord_slot.markdown(chords_html(chord_labels(metadata["chords"]), frame // 16), unsafe_allow_html=True)
     machine_slot.markdown(machine_html(model, trace, frame, label=f"FRAME {frame + 1} / 128"), unsafe_allow_html=True)
     roll_slot.altair_chart(piano_roll(trace["states"], trace["prefix_frames"], frame, height=260), width="stretch", theme=None)
@@ -395,13 +395,13 @@ else:
         three.download_button("Download trace", take["trace_bytes"], "pianogen_trace.npz", "application/octet-stream", width="stretch")
 
 st.write("")
-st.markdown('<p class="eyebrow">03 · OPEN THE GLASS COVER</p>', unsafe_allow_html=True)
-st.subheader("Inspect a decision")
-st.caption("Follow a single note frame from chord features to the probabilities used to choose its notes.")
+st.markdown('<p class="eyebrow">03 · MODEL INSPECTION</p>', unsafe_allow_html=True)
+st.subheader("Decision inspection")
+st.caption("Each frame links chord features to note-state probabilities.")
 
 if not take:
     with st.container(border=True):
-        st.markdown('<div class="empty">The inspection views use real model data.<br>Compose a piece to reveal its attention, activations and decisions.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="empty">Attention, activations and sampling decisions are available after generation.</div>', unsafe_allow_html=True)
 else:
     trace, metadata = take["trace"], take["metadata"]
     current = trace["states"][frame]
@@ -410,7 +410,7 @@ else:
     first.metric("Position", f"Bar {frame // 16 + 1} · beat {(frame % 16) / 4 + 1:g}")
     second.metric("Melody sounding", " · ".join(current_notes) if current_notes else "Rest")
     third.metric("Accompaniment", f"{int((current[1] != 0).sum())} keys")
-    fourth.metric("Melody source", "Your seed" if frame < trace["prefix_frames"] else "Model")
+    fourth.metric("Melody source", "Melody seed" if frame < trace["prefix_frames"] else "Model")
     encoding_tab, attention_tab, probability_tab, activation_tab = st.tabs(
         ["Input encoding", "Attention", "Note probabilities", "Hidden activations"])
     with encoding_tab:
@@ -445,8 +445,8 @@ else:
             layer = st.selectbox("Decoder block", range(1, len(model.layers) + 1), index=len(model.layers) - 1) - 1
             head = st.selectbox("Attention head", ["Average"] + [str(i) for i in range(1, model.settings["n_heads"] + 1)])
             st.write("Brighter cells receive more attention weight.")
-            st.caption("A logarithmic color scale makes small weights visible. Hover for exact values.")
-            st.caption("The dark upper triangle is masked: a frame cannot attend to its future. The view stops at your selected frame.")
+            st.caption("A logarithmic color scale makes small weights visible. Tooltips display exact values.")
+            st.caption("The dark upper triangle is masked: a frame cannot attend to its future. The view ends at the selected frame.")
             st.caption("Attention is not a complete causal explanation of a note choice.")
         with plot:
             st.altair_chart(attention_chart(trace, layer, head, frame), width="stretch", theme=None)
@@ -470,10 +470,10 @@ else:
         decisions = [dict(Note=note_name(p + 21), **{"P(ONSET)": f"{probabilities[p, 1]:.1%}",
                      "Sampled": labels[int(trace["sampled"][frame, role, p])],
                      "Final": labels[int(trace["states"][frame, role, p])],
-                     "Source": "Your seed" if role == 0 and frame < trace["prefix_frames"] else ("Voice limit" if trace["pruned"][frame, role, p] else "Model")})
+                     "Source": "Melody seed" if role == 0 and frame < trace["prefix_frames"] else ("Voice limit" if trace["pruned"][frame, role, p] else "Model")})
                      for p in candidates]
         st.dataframe(pd.DataFrame(decisions), hide_index=True, width="stretch")
-        st.caption("Each key has its own OFF/ONSET/HOLD distribution; probabilities sum to one per key, not across the keyboard. These are the actual probabilities after class-weight correction and temperature. Sampling, voice limits and your optional seed determine the final frame.")
+        st.caption("Each key has its own OFF/ONSET/HOLD distribution; probabilities sum to one per key, not across the keyboard. These are the actual probabilities after class-weight correction and temperature. Sampling, voice limits and the optional melody seed determine the final frame.")
     with activation_tab:
         st.altair_chart(activation_chart(trace, frame), width="stretch", theme=None)
         st.caption("Actual activation values in all learned feature channels. The row for each block is its output for the selected frame. Channels are learned features, not named notes or a complete explanation of musical meaning.")
@@ -482,4 +482,4 @@ else:
         st.caption("The attention readout re-evaluates the generated sequence with per-head weights exposed. Its probabilities are checked against those recorded during decoding; small floating-point differences are expected.")
         st.download_button("Download take settings", json.dumps(metadata, indent=2), "pianogen_take.json", "application/json")
 
-st.markdown('<div class="footer">PianoGen · trained on POP909 · inference stays on this computer · model code in PianoGen.ipynb</div>', unsafe_allow_html=True)
+st.markdown('<div class="footer">PianoGen · trained on POP909 · local CPU inference · model code in PianoGen.ipynb</div>', unsafe_allow_html=True)

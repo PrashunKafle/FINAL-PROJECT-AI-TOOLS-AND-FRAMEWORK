@@ -9,7 +9,7 @@
 
 set -e
 cd "$SLURM_SUBMIT_DIR"
-# Load your cluster's Python/CUDA modules before submitting.
+# Requires a Python environment with CUDA-enabled PyTorch.
 source .venv/bin/activate
 
 RUN_DIR="runs/training"

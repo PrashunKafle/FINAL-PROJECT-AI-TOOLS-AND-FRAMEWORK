@@ -2,7 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
-# Share the notebook's definitions with the Streamlit app and SLURM commands.
+# Notebook definitions provide the Streamlit and SLURM implementation.
 _notebook_path = Path(__file__).with_name("PianoGen.ipynb")
 _notebook = json.loads(_notebook_path.read_text(encoding="utf-8"))
 for _index, _cell in enumerate(_notebook["cells"]):
